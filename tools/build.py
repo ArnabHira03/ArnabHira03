@@ -28,12 +28,6 @@ PROJECTS = [
 ]
 
 
-def arrow(x, y, size):
-    s = size
-    t = s * 0.27
-    return f'<path class="i" d="M{num(x)} {num(y - s / 2 - t / 2)}h{num(s * 0.5)}v{num(-(s - t) / 2)}l{num(s * 0.56)} {num(s / 2)}l{num(-s * 0.56)} {num(s / 2)}v{num(-(s - t) / 2)}h{num(-s * 0.5)}z"/>'
-
-
 def hero(rng, letters):
     size, base = 236, 176
     x0 = -4
@@ -67,7 +61,6 @@ def room(i, label, line, short):
     end = x + width(label, 92)
     boxes = [
         (x - 8, y - 69, end + 6, y + 5),
-        (end, y - 69, end + 86, y + 9),
         (x - 14, y + 16, x + width(line, 20, "body") + 26, y + 54),
         (x - 14, y + 12, x + width(short, 33, "body") + 26, y + 64),
     ]
@@ -87,11 +80,10 @@ def room(i, label, line, short):
 def bank(i, key, label, line, short, rng, letters):
     size = 92
     x, y, free = room(i, label, line, short)
-    w = width(label, size)
     scene = Scene(label, x, y, size, rng, letters, free, True)
     storm, css = WEATHER[key](scene, (-x, RUNS[i] + 54 - y, RIGHT - x, RUNS[i] + PITCH - 54 - y))
     svg = (
-        f'<path class="i" d="{outline(label, size, x, y, skip=MISSING.get(key, ""))}"/>{storm}{arrow(x + w + 16, y - 9, 46)}'
+        f'<path class="i" d="{outline(label, size, x, y, skip=MISSING.get(key, ""))}"/>{storm}'
         f'<path class="i d" d="{outline(line, 20, x + 2, y + 41, "body")}"/><path class="i n" d="{outline(short, 33, x + 1, y + 45, "body")}"/>'
     )
     return svg, css
@@ -185,7 +177,7 @@ def main():
     for label, x in zip(CONTACTS, (LEFT, MID)):
         size = 72
         px = x + 28
-        name = f'<path class="i" d="{outline(label, size, px, RUNS[5] + 138)}"/>{arrow(px + width(label, size) + 13, RUNS[5] + 131, 36)}'
+        name = f'<path class="i" d="{outline(label, size, px, RUNS[5] + 138)}"/>'
         sheets.append((label.lower(), label.title(), x, RUNS[5] + SPILL, WIDE / 2, 96, name, "", font))
     for theme in THEMES:
         for key, title, x, y, w, h, body, css, face in sheets:
