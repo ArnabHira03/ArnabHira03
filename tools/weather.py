@@ -188,12 +188,12 @@ def gust(s, box):
     if s.page:
         for n in range(16):
             s.fly("h", 3, n * 0.29, (-7, 5), (1, -1), s.wide + rng.uniform(-2, 4), -s.cap * rng.uniform(0.04, 0.96), rng.normal(0, 25), rng.uniform(0.5, 0.75))
-    right = s.wide + 92 if s.page else s.wide - 5 * k
-    for n in range(int((250 if s.page else 330) * k**0.3)):
+    right = s.wide - 5 * k
+    for n in range(int(330 * k**0.3)):
         t = rng.random() ** 1.5
-        x = right + t * (box[2] - right) + (blown * 0.5 if s.page else 0)
+        x = right + t * (box[2] - right)
         y = -s.cap * rng.uniform(0.02, 0.98) - 9 * k**0.5 * math.sin(t * 6)
-        if all(s.free(s.x + max(x + d, right if s.page else s.wide + 10 * k), s.y + y) for d in np.linspace(-blown * 0.4, blown + 5, 7)):
+        if all(s.free(s.x + max(x + d, s.wide + 10 * k), s.y + y) for d in np.linspace(-blown * 0.4, blown + 5, 7)):
             s.fly("g", 3 + n % 2, n * 0.127, (-blown * 0.5, blown), (3 * k**0.5, -3 * k**0.5), x, y, rng.normal(0, 16 + 40 * t), rng.uniform(0.5, 0.85), t > 0.4 and n % 2 == 0)
     return s.done(still)
 
