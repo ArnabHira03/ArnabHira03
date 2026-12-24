@@ -19,7 +19,7 @@ EACH, TOTAL, FEWEST = 40, 60, 4
 SKIPPED_KINDS = {"chore", "docs", "doc", "test", "tests", "ci", "build", "style", "revert", "wip"}
 KIND = re.compile(r"^([a-z]+)(\([^)]*\))?!?:\s*", re.I)
 PHASE = re.compile(r"^(design )?phase \w+( \w+)?:\s*|^v\d+\s+|^analytics:\s*", re.I)
-ROUTINE = re.compile(r"^(merge|revert|bump|wip|update readme|rename to)\b", re.I)
+ROUTINE = re.compile(r"^(merge|revert|bump|wip|rename to)\b|\breadme\b", re.I)
 SENSITIVE = re.compile(
     r"secur|vulnerab|exploit|\bcve\b|passw|secret|token|credential|api.?key|private|leak|inject|\bauth|bypass|saniti|xss|csrf|redact",
     re.I,
