@@ -56,7 +56,7 @@ def hero(rng, letters):
 
 
 def room(i, label, line, short):
-    x = 300 if i % 2 == 0 else 0
+    x = 300 if i % 2 == 0 else 200
     top, y = RUNS[i], RUNS[i] + 137
     end = x + width(label, 92)
     boxes = [
