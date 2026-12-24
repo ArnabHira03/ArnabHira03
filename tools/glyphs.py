@@ -28,12 +28,13 @@ def width(text, size, cut="heavy"):
     return sum(GLYPHS[cut][CMAP[cut][ord(c)]].width for c in text) * size / UPM
 
 
-def outline(text, size, x, y, cut="heavy"):
+def outline(text, size, x, y, cut="heavy", skip=""):
     pen = SVGPathPen(GLYPHS[cut], ntos=num)
     k = size / UPM
     for c in text:
         g = GLYPHS[cut][CMAP[cut][ord(c)]]
-        g.draw(TransformPen(pen, (k, 0, 0, -k, x, y)))
+        if c not in skip:
+            g.draw(TransformPen(pen, (k, 0, 0, -k, x, y)))
         x += g.width * k
     return pen.getCommands()
 

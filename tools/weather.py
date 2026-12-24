@@ -182,35 +182,74 @@ def gust(s, box):
     return s.done(still)
 
 
-def cyclone(s, box):
+def marker(x, y, r, h):
+    top = h - r
+    return (
+        f"M{num(x)} {num(y)}C{num(x - r * 0.3)} {num(y - h * 0.3)} {num(x - r)} {num(y - h * 0.38)} {num(x - r)} {num(y - top)}"
+        f"A{num(r)} {num(r)} 0 1 1 {num(x + r)} {num(y - top)}C{num(x + r)} {num(y - h * 0.38)} {num(x + r * 0.3)} {num(y - h * 0.3)} {num(x)} {num(y)}z"
+    )
+
+
+def disc(x, y, r):
+    return f"M{num(x - r)} {num(y)}a{num(r)} {num(r)} 0 1 0 {num(2 * r)} 0a{num(r)} {num(r)} 0 1 0 {num(-2 * r)} 0z"
+
+
+def film(name, seconds, at):
+    n, last, out = seconds * FPS, "", ""
+    for f in range(n):
+        now = at(f / FPS)
+        if now != last:
+            out += f"{f / n * 100:.3f}%{{{now}}}"
+            last = now
+    return f"@keyframes {name}{{{out}100%{{{at(0)}}}}}"
+
+
+def pin(s, box):
     k, rng = s.k, s.rng
-    at = s.label.index("O")
-    mid = width(s.label[:at], 92 * k) + width("O", 92 * k) / 2
-    eye = -s.cap / 2
-    reach = min(box[3] - eye, eye - box[1]) - 4 * k**0.5
-    inner = s.cap * 0.47
-    arms, sweep = 3, math.radians(150)
+    hole = s.label.index("O")
+    left, wide = width(s.label[:hole], 92 * k), width("O", 92 * k)
+    round_o = ink("O", 92 * k)[0]
+    r = (round_o.max() - round_o.min()) / 2
+    mid, high = left + (round_o.max() + round_o.min()) / 2, s.cap * 1.07
+    lift = min(high - 2 * k - s.cap + 13, 14) if s.page else 0.19 * s.cap
+    loop, up, hang, land = 6, 0.34, 0.5, 0.75
+    dents = np.exp(-((s.xs - mid) ** 2 / (2 * (38 * k) ** 2) + s.ys**2 / (2 * (17 * k) ** 2)))
+    dents[(s.xs > left) & (s.xs < left + wide)] = 0
+    still = s.eat(dents, 58 * k)
+
+    def hop(t):
+        if t < up:
+            return f"transform:translateY({-lift * (1 - (1 - t / up) ** 2):.1f}px)"
+        if t < hang:
+            return f"transform:translateY({-lift:.1f}px)"
+        if t < land:
+            return f"transform:translateY({-lift * (1 - ((t - hang) / (land - hang)) ** 2):.1f}px)"
+        if t < land + 0.25:
+            return f"transform:translateY({-0.16 * lift * math.sin((t - land) / 0.25 * math.pi):.1f}px)"
+        return "transform:translateY(0px)"
+
+    def burst(t):
+        u = (t - land) / 1.5
+        if not 0 <= u < 1:
+            return "transform:scale(.1);fill-opacity:0"
+        return f"transform:translateY({15 * k**0.6 * u * u:.1f}px) scale({0.12 + 0.88 * (1 - (1 - u) ** 2.6):.3f});fill-opacity:{min(1, (1 - u) * 2.2):.2f}"
+
     bits = []
-    for arm in range(arms):
-        a = 0.0
-        while a < sweep:
-            t = a / sweep
-            r = inner + (reach - inner) * t**0.8
-            scale = (0.5 + 0.62 * t) * k**0.2
-            for side in range(1 + (t > 0.62)):
-                d = r - side * 7.5 * scale * s.small + rng.normal(0, 0.8 * k)
-                turn = arm / arms * 2 * math.pi - a - side * 0.05
-                bits.append(s.letters.one(d * math.cos(turn), d * math.sin(turn), math.degrees(turn) + 90 + rng.uniform(-14, 14), scale * s.small * (1 - 0.25 * side)))
-            a += 9.6 * scale * s.small / r
-    spin = f'class="p" style="animation:c 16s steps({16 * FPS}) infinite"'
-    spot = f'translate({num(s.x + mid)} {num(s.y + eye)})'
+    for n in range(38):
+        a = math.pi * (n * 0.618 % 1)
+        far = rng.uniform(0.5, 1)
+        bits.append(s.letters.one(118 * k**0.9 * far * math.cos(a), -s.cap * (0.08 + 1.12 * far * math.sin(a) ** 0.7), rng.uniform(-70, 70), rng.uniform(0.8, 1.25) * s.small))
+    spot = f'transform="translate({num(s.x + mid)} {num(s.y)})"'
+    move = f'class="p" fill-opacity="0" style="animation:pb {loop}s step-end infinite"'
     svg = (
-        f'<defs><clipPath id="o"><path d="{outline(s.label, 92 * k, s.x, s.y)}"/></clipPath></defs>'
-        f'<g class="i" transform="{spot}"><g {spin}><path id="v" transform="scale(.1)" d="{"".join(bits)}"/></g></g>'
-        f'<g class="b" clip-path="url(#o)"><g transform="{spot}"><g {spin}><use href="#v"/></g></g></g>'
+        f'<defs><clipPath id="o"><path d="{outline(s.label, 92 * k, s.x, s.y, skip="O")}"/></clipPath></defs>{still}'
+        f'<g class="i" {spot}><g {move}><path id="v" transform="scale(.1)" d="{"".join(bits)}"/></g></g>'
+        f'<g class="b" clip-path="url(#o)"><g {spot}><g {move}><use href="#v"/></g></g></g>'
+        f'<g class="p" style="animation:pp {loop}s step-end infinite"><path class="i" d="{marker(s.x + mid, s.y, r, high)}"/><path class="b" d="{disc(s.x + mid, s.y - high + r, r * 0.46)}"/></g>'
     )
     svg, css = s.done(svg)
-    return svg, css + "@keyframes c{to{transform:rotate(-360deg)}}"
+    return svg, css + film("pp", loop, hop) + film("pb", loop, burst)
 
 
-WEATHER = {"steady": rain, "rem": mist, "historian": snow, "bluff": gust, "pinpoint": cyclone}
+WEATHER = {"steady": rain, "rem": mist, "historian": snow, "bluff": gust, "pinpoint": pin}
+MISSING = {"pinpoint": "O"}

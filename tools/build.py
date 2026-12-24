@@ -7,7 +7,7 @@ import numpy as np
 
 from glyphs import HERE, Letters, drawn, embedded_font, ink, num, outline, width
 from river import BEND_L, BEND_R, FALL_TOP, FALL_X, FPS, LANES, LEFT, LOOP, PITCH, RADIUS, RIGHT, RUNS, WIDE, River, build_lanes, strip_lanes
-from weather import WEATHER, Scene, drift
+from weather import MISSING, WEATHER, Scene, drift
 
 ART = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "art"
 CONTACTS = ()
@@ -91,7 +91,7 @@ def bank(i, key, label, line, short, rng, letters):
     scene = Scene(label, x, y, size, rng, letters, free, True)
     storm, css = WEATHER[key](scene, (-x, RUNS[i] + 54 - y, RIGHT - x, RUNS[i] + PITCH - 54 - y))
     svg = (
-        f'<path class="i" d="{outline(label, size, x, y)}"/>{storm}{arrow(x + w + 16, y - 9, 46)}'
+        f'<path class="i" d="{outline(label, size, x, y, skip=MISSING.get(key, ""))}"/>{storm}{arrow(x + w + 16, y - 9, 46)}'
         f'<path class="i d" d="{outline(line, 20, x + 2, y + 41, "body")}"/><path class="i n" d="{outline(short, 33, x + 1, y + 45, "body")}"/>'
     )
     return svg, css
@@ -115,7 +115,7 @@ def banner(key, label, messages, seed):
         return 0 < px < RIGHT - 34 and 6 < py < base + 36 and not (px < end + 6 and base - cap - 4 < py < base + 6)
 
     storm, css = WEATHER[key](Scene(label, 0, base, size, rng, Letters(messages), free, False), (0, 6 - base, RIGHT, 38))
-    return f'<path class="i" d="{outline(label, size, 0, base)}"/>{storm}{river.strip(base + 90)}{SHORES}', css
+    return f'<path class="i" d="{outline(label, size, 0, base, skip=MISSING.get(key, ""))}"/>{storm}{river.strip(base + 90)}{SHORES}', css
 
 
 def scatter(rng, lanes, letters):
