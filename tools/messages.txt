@@ -1,0 +1,54 @@
+Remove legacy eww-todo data migration
+Restore README screenshots
+Singing Bowl redesign of the eww widget with design and ring tests
+numbers-only stats tab in the widget and todo stats
+replace widget polling with a deflisten watcher
+multiple lists in the CLI and widget, with per-list tick credit
+SQLite storage, repository and todo CLI with tests
+First commit
+redesign the Extraction panel to match the Sphere theme
+shrink Sphere dots when entities crowd the sphere
+drag the ring; hover shows one layer, selection two
+Sphere dots never overlap; ring pauses alone; spin eases back in
+finish the Sphere view
+credit corroboration only to a verified fact
+rem graph exits 1 with a message when there is no display
+semantic search over relations
+relation trust follows its evidence
+collapsing duplicate candidates keeps every copy's entity mentions
+a candidate restating a memory links its entities to it
+a text update unlinks the memory's entities
+entity boost matches whole words of the query, not cosine
+deleting a memory unlinks its entities and drops orphans
+tell a fact from its opposite
+MCP server survives deeply nested or huge-int JSON lines
+spool turns while the daemon is down; drain at startup
+eval prompt marks memory status so corroboration is consistent
+let the slow-start daemon finish booting so teardown stops it
+job worker with lease release on shutdown
+ingestion store and leased job queue
+memory search with scope ranking
+Initial project scaffold
+Replace the joker star with a jester cap and a stacked JOKER index
+Card stock redesign of the Home and Lobby screens
+Card stock redesign of the Game screen and its overlays
+SQLite stats, leaderboard and match history with tests
+reveal, pile review, turn timer and reconnect edge cases with tests
+rooms and lobby over REST and WebSocket with server test suite
+pure Python rules engine with full rules test suite
+house rules, glossary, grilling session and build plan
+Initial project setup
+live comment updates and links to other pages
+shared backend, reviews and share codes
+Chrome extension for pins on live web pages
+screenshot annotation prototype
+hybrid dense+BM25 search with score_and_rank
+deterministic trust rules and corroboration decision
+extraction prompt and candidate validation
+secret redaction for ingested turns
+memory record model, deterministic ids
+package skeleton, config and test tooling
+layered API, editing, validation, tests and CI
+case-only spellings of an entity are not aliases
+rem CLI over the Memory façade
+relations in the extraction contract
