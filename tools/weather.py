@@ -99,6 +99,24 @@ def rain(s, box):
     return s.done(still)
 
 
+def haze(s, box):
+    rng, count = s.rng, 6
+    for n in range(count):
+        level = box[1] + 12 + (box[3] - box[1] - 24) * n / (count - 1)
+        swell, wave, bend = rng.uniform(10, 14), rng.uniform(70, 92), n * 0.4
+        x = box[0] + rng.uniform(4, 50)
+        while x < box[2]:
+            away = max(-x, x - s.wide, 0) / 330
+            y = level - swell * math.sin(x / wave + bend)
+            lean = math.degrees(math.atan(-swell / wave * math.cos(x / wave + bend)))
+            size = rng.uniform(0.66, 0.92) * (1 - 0.2 * min(away, 1))
+            clear = all(s.free(s.x + x + d, s.y + y + e) for d, e in ((-13, 4), (0, 6), (0, -6), (19, -6)))
+            veil = 0.5 + 0.5 * math.sin(x / 47 + n * 2.1)
+            if clear and rng.random() < 0.9 - 0.3 * min(away, 1) - 0.4 * veil:
+                s.fly("f", 7 + n % 2, n * 0.31 + x / 900, (-8, 14), (3, -5), x, y + rng.normal(0, 1.4), lean + rng.uniform(-12, 12), size, rng.random() < 0.6 + 0.6 * away)
+            x += 8.6 * size + rng.exponential(2.5)
+
+
 def mist(s, box):
     k, rng = s.k, s.rng
     still = s.eat(np.clip((-s.ys / s.cap - 0.56) / 0.44, 0, 1) ** 1.7, 135 * k**1.45)
@@ -111,30 +129,28 @@ def mist(s, box):
         up = min(rng.exponential(0.3 * head), 0.52 * head)
         s.fly("m", 6 + n % 2, n * 0.137, (-3 * k, lift[0]), (8 * k, lift[1]), c + up * 0.4, tops[c] - up, rng.uniform(-50, 50), rng.uniform(0.45, 0.75), up > 0.3 * head)
     if s.page:
-        trails = [(90, 10 + 15 * n, 420 - 62 * n, rng.uniform(5, 8), 46) for n in range(5)]
-    else:
-        room = box[2] - s.wide
-        trails = [
-            (-6, 0.80 * s.cap, 0.42 * room, 15, 58),
-            (4, 0.56 * s.cap, 0.60 * room, 21, 74),
-            (0.24 * room, 0.40 * s.cap, 0.44 * room, 13, 52),
-            (0.05 * room, 0.20 * s.cap, 0.80 * room, 17, 88),
-            (0.36 * room, 0.12 * s.cap, 0.58 * room, 11, 60),
-            (0.14 * room, -0.06 * s.cap, 0.52 * room, 9, 70),
-        ]
+        haze(s, box)
+        return s.done(still)
+    room = box[2] - s.wide
+    trails = [
+        (-6, 0.80 * s.cap, 0.42 * room, 15, 58),
+        (4, 0.56 * s.cap, 0.60 * room, 21, 74),
+        (0.24 * room, 0.40 * s.cap, 0.44 * room, 13, 52),
+        (0.05 * room, 0.20 * s.cap, 0.80 * room, 17, 88),
+        (0.36 * room, 0.12 * s.cap, 0.58 * room, 11, 60),
+        (0.14 * room, -0.06 * s.cap, 0.52 * room, 9, 70),
+    ]
     for n, (offset, high, long, swell, wave) in enumerate(trails):
         start = s.wide + offset
-        base = box[3] - high if s.page else -high
-        x, bend = start + (rng.uniform(0, 40) if s.page else 0), rng.uniform(0, 6)
-        rise = 10 if s.page else 24
+        x, bend = start, rng.uniform(0, 6)
         while x < start + long:
             t = (x - start) / long
-            y = base - swell * math.sin(x / wave + bend) - rise * t
-            slope = -swell / wave * math.cos(x / wave + bend) - rise / long
-            size = rng.uniform(0.62, 0.9) * (1 - 0.35 * t) if s.page else rng.uniform(0.5, 1) * (1 - 0.3 * t)
+            y = -high - swell * math.sin(x / wave + bend) - 24 * t
+            slope = -swell / wave * math.cos(x / wave + bend) - 24 / long
+            size = rng.uniform(0.5, 1) * (1 - 0.3 * t)
             clear = all(s.free(s.x + max(x + d, s.wide + 10 * k), s.y + y + e) for d, e in ((-8 * k**0.5, 3), (14 * k**0.5, -5)))
             if clear and rng.random() > 0.12 + 0.62 * t:
-                s.fly("f", 7 + n % 2, n / len(trails), (-8 * k**0.5, 14 * k**0.5), (3, -5), x, y + rng.normal(0, 1.1 if s.page else 3.4), math.degrees(math.atan(slope)) + rng.uniform(-12, 12) * (1 if s.page else 2), size, True)
+                s.fly("f", 7 + n % 2, n / len(trails), (-8 * k**0.5, 14 * k**0.5), (3, -5), x, y + rng.normal(0, 3.4), math.degrees(math.atan(slope)) + rng.uniform(-24, 24), size, True)
             x += 7.4 * size * k**0.55 + rng.exponential(1 + 4 * t)
     return s.done(still)
 
