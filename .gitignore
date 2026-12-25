@@ -1,7 +1,6 @@
-.impeccable/
-PRODUCT.md
-DESIGN.md
-__pycache__/
-art/
-out/
-tools/commits.json
+/*
+!/.gitignore
+!/README.md
+!/banners/
+/banners/*
+!/banners/*.svg
